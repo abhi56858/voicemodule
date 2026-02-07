@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Voice Converter</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .section { border: 1px solid #ccc; padding: 20px; margin-bottom: 20px; border-radius: 8px; }
+        h2 { margin-top: 0; }
+    </style>
+</head>
+<body>
+
+    <div class="section">
+        <h2>Text to Speech</h2>
+        <form action="{% url 'text_to_speech' %}" method="POST">
+            {% csrf_token %}
+            <textarea name="text_input" rows="4" cols="50" placeholder="Type something..."></textarea><br><br>
+            <button type="submit">Convert to Voice</button>
+        </form>
+        
+        {% if audio_url %}
+            <h3>Result:</h3>
+            <audio controls>
+                <source src="{{ audio_url }}" type="audio/mpeg">
+                Your browser does not support the audio element.
+            </audio>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>Speech to Text</h2>
+        <form action="{% url 'speech_to_text' %}" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label>Upload Audio (WAV/FLAC preferred):</label><br>
+            <input type="file" name="audio_file" accept="audio/*"><br><br>
+            <button type="submit">Convert to Text</button>
+        </form>
+
+        {% if text_result %}
+            <h3>Transcribed Text:</h3>
+            <p style="background: #f0f0f0; padding: 10px;">{{ text_result }}</p>
+        {% endif %}
+        
+        {% if error %}
+            <p style="color: red;">{{ error }}</p>
+        {% endif %}
+    </div>
+
+</body>
+</html>
